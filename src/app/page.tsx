@@ -1,65 +1,78 @@
-import Image from "next/image";
+import Link from 'next/link'
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col min-h-screen bg-white">
+      {/* Header */}
+      <header className="flex items-center justify-between p-6 max-w-5xl mx-auto w-full">
+        <div className="font-semibold text-xl tracking-tight">Skin Diary</div>
+        <Link 
+          href="/auth" 
+          className="text-sm font-medium hover:text-gray-600 transition-colors"
+        >
+          Log in
+        </Link>
+      </header>
+
+      {/* Hero Section */}
+      <main className="flex-1 flex flex-col items-center justify-center text-center px-6 max-w-3xl mx-auto w-full mt-20 mb-32">
+        <div className="inline-block mb-6 px-3 py-1 bg-accent-light/50 text-accent-dark rounded-full text-sm font-medium">
+          Start your skincare journey
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-6">
+          Track your skin.<br />See real progress.
+        </h1>
+        <p className="text-lg text-gray-500 mb-10 max-w-xl">
+          Upload a daily photo, track your texture over time, and build consistency
+          with simple AI-driven insights. No noise, just your progress.
+        </p>
+        <Link 
+          href="/auth" 
+          className="bg-black text-white px-8 py-4 rounded-full font-medium text-lg hover:bg-gray-800 transition-all smooth-transition hover:scale-105 active:scale-95 soft-shadow"
+        >
+          Get Started
+        </Link>
       </main>
+
+      {/* Features */}
+      <section className="bg-gray-50 py-24 px-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-12 text-center md:text-left">
+            <div>
+              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-6 mx-auto md:mx-0 soft-shadow text-2xl">
+                📸
+              </div>
+              <h3 className="font-semibold text-xl mb-3">Daily Tracking</h3>
+              <p className="text-gray-500 leading-relaxed">
+                Log your skin once a day. Keep yourself accountable to your routine.
+              </p>
+            </div>
+            <div>
+              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-6 mx-auto md:mx-0 soft-shadow text-2xl">
+                ✨
+              </div>
+              <h3 className="font-semibold text-xl mb-3">AI Feedback</h3>
+              <p className="text-gray-500 leading-relaxed">
+                Get simple, encouraging feedback on your daily uploads to stay motivated.
+              </p>
+            </div>
+            <div>
+              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-6 mx-auto md:mx-0 soft-shadow text-2xl">
+                🗓️
+              </div>
+              <h3 className="font-semibold text-xl mb-3">Visual Progress</h3>
+              <p className="text-gray-500 leading-relaxed">
+                A clean, minimal timeline to compare how your skin evolves.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-8 text-center text-gray-400 text-sm border-t border-gray-100">
+        <p>© {new Date().getFullYear()} Skin Diary. All rights reserved.</p>
+      </footer>
     </div>
-  );
+  )
 }
