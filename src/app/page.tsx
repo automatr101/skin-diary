@@ -7,7 +7,7 @@ export default function Home() {
       <header className="flex items-center justify-between p-6 max-w-5xl mx-auto w-full">
         <div className="font-semibold text-xl tracking-tight">Skin Diary</div>
         <Link 
-          href="/auth" 
+          href="/dashboard" 
           className="text-sm font-medium hover:text-gray-600 transition-colors"
         >
           Log in
@@ -27,7 +27,7 @@ export default function Home() {
           with simple AI-driven insights. No noise, just your progress.
         </p>
         <Link 
-          href="/auth" 
+          href="/dashboard" 
           className="bg-black text-white px-8 py-4 rounded-full font-medium text-lg hover:bg-gray-800 transition-all smooth-transition hover:scale-105 active:scale-95 soft-shadow"
         >
           Get Started

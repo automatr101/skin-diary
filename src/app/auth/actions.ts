@@ -32,10 +32,11 @@ export async function signup(formData: FormData) {
     password: formData.get('password') as string,
   }
 
+  // NOTE: If your Supabase requires email verification, this will fail or require checking email.
   const { error } = await supabase.auth.signUp(data)
 
   if (error) {
-    redirect('/auth?error=Could not create user')
+    redirect('/auth?error=Could not create user: ' + error.message)
   }
 
   revalidatePath('/', 'layout')
@@ -47,3 +48,5 @@ export async function signout() {
   await supabase.auth.signOut()
   redirect('/')
 }
+
+

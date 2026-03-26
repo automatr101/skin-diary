@@ -3,7 +3,7 @@
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-accent-soft: var(--accent-light);
+  --color-accent-light: var(--accent-light);
   --color-accent: var(--accent);
   --color-accent-dark: var(--accent-dark);
   
@@ -36,4 +36,13 @@
   .smooth-transition {
     @apply transition-all duration-300 ease-out;
   }
+  .scan-line {
+    @apply absolute w-full h-1 bg-accent/50 shadow-[0_0_15px_rgba(16,185,129,0.8)] z-10;
+    animation: scan 2s linear infinite;
+  }
+}
+
+@keyframes scan {
+  0% { top: 0%; }
+  100% { top: 100%; }
 }

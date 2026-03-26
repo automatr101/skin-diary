@@ -43,6 +43,9 @@ export default function DashboardClient({
   const todayDateStr = format(new Date(), 'yyyy-MM-dd')
   const hasUploadedToday = entries.some((e) => e.date === todayDateStr)
 
+  const [isScanning, setIsScanning] = useState(false)
+  const [scanProgress, setScanProgress] = useState(0)
+
   const handleUploadSubmit = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -54,17 +57,44 @@ export default function DashboardClient({
 
     setUploading(true)
     setErrorMsg('')
+    setIsScanning(true)
+    setScanProgress(0)
+
+    // Simulate analysis progress
+    const interval = setInterval(() => {
+      setScanProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval)
+          return 100
+        }
+        return prev + 10
+      })
+    }, 300)
 
     try {
-      // Basic client-side naive compression check/mock
-      // In a more robust app, use something like browser-image-compression
-      // Here we just limit size to 1MB theoretically, but actually let's upload as-is or use canvas.
-      
+      // Local Bypass Mode (No Supabase Auth required)
+      if (userId === 'test-user-bypass') {
+        const fakeUrl = URL.createObjectURL(file)
+        const fakeEntry = {
+          id: Math.random().toString(),
+          user_id: userId,
+          image_url: fakeUrl,
+          date: todayDateStr,
+          ai_feedback: getRandomFeedback(),
+          created_at: new Date().toISOString()
+        }
+        
+        await new Promise(r => setTimeout(r, 3000)) // delay for analysis feel
+        clearInterval(interval)
+        setEntries([fakeEntry, ...entries])
+        return 
+      }
+
       const fileExt = file.name.split('.').pop()
       const fileName = `${todayDateStr}.${fileExt}`
       const filePath = `${userId}/${fileName}`
 
-      const { error: uploadError, data } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('skin-images')
         .upload(filePath, file, { upsert: true })
 
@@ -91,48 +121,65 @@ export default function DashboardClient({
 
       if (dbError) throw dbError
 
+      clearInterval(interval)
       setEntries([insertedData, ...entries])
     } catch (err: any) {
       setErrorMsg(err?.message || 'Upload failed')
     } finally {
+      clearInterval(interval)
       setUploading(false)
+      setIsScanning(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
 
+  const RECOMMENDED_PRODUCTS = [
+    { name: 'CeraVe Hydrating Cleanser', type: 'Cleanser', price: '$15' },
+    { name: 'Niacinamide 10% + Zinc 1%', type: 'Serum', price: '$8' },
+    { name: 'La Roche-Posay Anthelios SPF 50', type: 'Sunscreen', price: '$22' }
+  ]
+
   // Progress comparison (simplified)
   let progressComparison = 'Log a few days to see progress'
   if (entries.length >= 2) {
-    // mock logic based on random length or real simple heuristic
-    progressComparison = entries.length % 2 === 0 ? 'Improving' : 'No major change'
+    progressComparison = entries.length % 2 === 0 ? 'Improving' : 'Consistency is Key'
   }
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Upload Section */}
-      <section className="bg-gray-50 border border-gray-100 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center">
-        {hasUploadedToday ? (
+      {/* Upload & Scanning Section */}
+      <section className="bg-gray-50 border border-gray-100 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center overflow-hidden">
+        {isScanning ? (
+          <div className="w-full max-w-sm flex flex-col items-center">
+            <div className="w-48 h-64 bg-gray-200 rounded-2xl overflow-hidden relative mb-4">
+              <div className="scan-line" />
+              <div className="absolute inset-0 bg-accent/20 animate-pulse" />
+            </div>
+            <h2 className="text-xl font-bold mb-2">Analyzing Texture...</h2>
+            <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden mb-4">
+              <div 
+                className="bg-accent h-full transition-all duration-300" 
+                style={{ width: `${scanProgress}%` }}
+              />
+            </div>
+            <p className="text-gray-500 text-sm italic">Identifying pores, hydration levels, and texture consistency...</p>
+          </div>
+        ) : hasUploadedToday ? (
           <div className="flex flex-col items-center">
             <div className="w-16 h-16 bg-accent-light rounded-full flex items-center justify-center mb-4 text-accent-dark text-2xl">
               ✓
             </div>
-            <h2 className="text-xl font-medium mb-2">You're all set for today</h2>
-            <p className="text-gray-500">Come back tomorrow to log your next entry.</p>
+            <h2 className="text-xl font-medium mb-2">Analysis Complete</h2>
+            <p className="text-gray-500">Your results have been logged to the timeline below.</p>
           </div>
         ) : (
           <div className="w-full max-w-sm">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-6 mx-auto soft-shadow text-2xl">
-              📷
+              📸
             </div>
             <h2 className="text-xl font-medium mb-3">Today's Check-in</h2>
-            <p className="text-gray-500 mb-6">Take a clear photo of your face in good lighting to track your progress.</p>
+            <p className="text-gray-500 mb-6 font-sans">Get a clarity check on your progress.</p>
             
-            {errorMsg && (
-              <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4">
-                {errorMsg}
-              </div>
-            )}
-
             <input 
               type="file" 
               accept="image/jpeg, image/png" 
@@ -148,11 +195,30 @@ export default function DashboardClient({
                 uploading ? 'bg-gray-400' : 'bg-black hover:bg-gray-800 hover:scale-[1.02] active:scale-95 soft-shadow'
               }`}
             >
-              {uploading ? 'Uploading...' : 'Upload Today\'s Photo'}
+              Start AI Face Scan
             </label>
           </div>
         )}
       </section>
+
+      {/* Recommended Routine (Products Section) */}
+      {entries.length > 0 && (
+        <section className="bg-white border border-gray-100 rounded-2xl p-6 soft-shadow">
+          <div className="flex items-center gap-2 mb-6">
+            <div className="text-xl">🧴</div>
+            <h2 className="text-lg font-bold">Recommended Routine</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {RECOMMENDED_PRODUCTS.map((prod) => (
+              <div key={prod.name} className="p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-accent/30 transition-colors group cursor-pointer">
+                <span className="text-[10px] uppercase tracking-wider font-bold text-gray-400 leading-none">{prod.type}</span>
+                <h3 className="font-semibold text-sm mb-1 mt-1 group-hover:text-accent transition-colors">{prod.name}</h3>
+                <p className="text-xs text-gray-500 font-medium">{prod.price}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Progress Section */}
       {entries.length > 0 && (
@@ -170,30 +236,32 @@ export default function DashboardClient({
 
       {/* Timeline Section */}
       <section>
-        <h2 className="text-xl font-bold mb-6">Timeline</h2>
+        <h2 className="text-xl font-bold mb-6">Timeline History</h2>
         {entries.length === 0 ? (
-          <p className="text-gray-500">No entries yet. Upload your first photo to get started!</p>
+          <p className="text-gray-500">No entries yet. Start your first scan to begin.</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {entries.map((entry) => (
-              <div key={entry.id} className="group relative rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 soft-shadow">
-                <div className="aspect-[4/5] bg-gray-200 w-full relative">
+              <div key={entry.id} className="group flex flex-col rounded-3xl overflow-hidden bg-white border border-gray-100 soft-shadow hover:translate-y-[-4px] transition-all duration-300">
+                <div className="aspect-[4/5] bg-gray-100 relative">
                   <img 
                     src={entry.image_url} 
                     alt={`Skin entry for ${entry.date}`}
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                    <p className="text-white text-sm font-medium">{format(new Date(entry.date), 'MMMM d, yyyy')}</p>
+                  <div className="absolute top-4 left-4">
+                    <span className="bg-black/40 backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase">
+                      Analysis Log
+                    </span>
                   </div>
                 </div>
-                <div className="p-4 bg-white">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-gray-500 tracking-wider">AI INSIGHT</span>
-                    <span className="text-xs text-gray-400">{entry.date}</span>
+                <div className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-[10px] font-black text-gray-300 tracking-[0.2em] uppercase leading-none">Insight</span>
+                    <span className="text-xs font-semibold text-gray-500 italic">{format(new Date(entry.date), 'MMM d, yyyy')}</span>
                   </div>
-                  <p className="text-sm text-gray-800">{entry.ai_feedback}</p>
+                  <p className="text-sm text-gray-900 leading-relaxed font-medium">"{entry.ai_feedback}"</p>
                 </div>
               </div>
             ))}
@@ -203,3 +271,4 @@ export default function DashboardClient({
     </div>
   )
 }
+

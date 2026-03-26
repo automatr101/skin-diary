@@ -25,6 +25,7 @@ export default async function LoginPage({
           </div>
         )}
 
+        {/* Email Form */}
         <form className="flex flex-col gap-5">
           <div>
             <label className="block text-sm font-medium mb-1" htmlFor="email">Email</label>
@@ -68,3 +69,5 @@ export default async function LoginPage({
     </div>
   )
 }
+
+
